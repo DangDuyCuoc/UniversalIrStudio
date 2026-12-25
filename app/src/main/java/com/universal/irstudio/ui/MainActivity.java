@@ -392,9 +392,16 @@ public class MainActivity extends Activity {
                 repository.toggleFavorite(d.id);
                 refreshDeviceList();
             });
-            LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(UiKit.dp(this, 42), UiKit.dp(this, 38));
+            LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(UiKit.dp(this, 40), UiKit.dp(this, 36));
             fLp.leftMargin = UiKit.dp(this, 6);
             row.addView(favBtn, fLp);
+
+            if (d.laHoSoNhapNgoai) {
+                Button delBtn = UiKit.actionButton(this, "✕", "#991B1B", v -> confirmDeleteDevice(d));
+                LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(UiKit.dp(this, 36), UiKit.dp(this, 36));
+                dLp.leftMargin = UiKit.dp(this, 4);
+                row.addView(delBtn, dLp);
+            }
 
             card.addView(row);
             card.setOnClickListener(v -> {
@@ -475,17 +482,21 @@ public class MainActivity extends Activity {
                 activeDevice.giaoThucMacDinh.tenHienThi,
                 activeDevice.demDaXacMinh(), activeDevice.danhSachNut.size()));
 
-        // Thanh thao tác nhanh: Lưu / Đổi tên remote vào danh sách Yêu thích
+        // Thanh thao tác nhanh: Lưu / Đổi tên / Xóa remote đã lưu
         LinearLayout quickBar = UiKit.newRow(this);
         boolean isFav = repository.isFavorite(activeDevice.id);
-        quickBar.addView(UiKit.actionButton(this, isFav ? "★ Đã lưu Yêu thích" : "☆ Lưu vào Yêu thích",
+        quickBar.addView(UiKit.actionButton(this, isFav ? "★ Yêu thích" : "☆ Yêu thích",
                 isFav ? "#B45309" : "#242C3A", v -> {
                     repository.toggleFavorite(activeDevice.id);
                     refreshControlTab();
                     refreshDeviceList();
                 }), UiKit.weightLp(this, 1f, 2));
-        quickBar.addView(UiKit.actionButton(this, "Lưu thành Remote riêng", "#0284C7",
+        quickBar.addView(UiKit.actionButton(this, "Lưu bản riêng", "#0284C7",
                 v -> showSaveDeviceAsDialog(activeDevice)), UiKit.weightLp(this, 1f, 2));
+        if (activeDevice.laHoSoNhapNgoai) {
+            quickBar.addView(UiKit.actionButton(this, "Xóa", "#991B1B",
+                    v -> confirmDeleteDevice(activeDevice)), UiKit.weightLp(this, 0.65f, 2));
+        }
         ctrlGridContainer.addView(quickBar);
 
         // Thân Remote tối giản (SolarCell Minimalist Style)
@@ -509,7 +520,7 @@ public class MainActivity extends Activity {
             // Giao diện tối giản cho Quạt / Điều hòa: Nút nguồn tròn đỏ lớn + lưới 2 cột viên thuốc
             IrCommandEntry pwr = findSmartKey(activeDevice, usedOnFace, "POWER", "ON/OFF", "BẬT", "NGUỒN", "AC_ON");
             if (pwr != null) {
-                Button pwrBtn = makeCircleRemoteBtn(pwr, "I/O", 58, "#DC2626", "#991B1B");
+                Button pwrBtn = makeCircleRemoteBtn(pwr, "POWER", "Nguồn", "I/O", 58, "#DC2626", "#991B1B");
                 LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(UiKit.dp(this, 58), UiKit.dp(this, 58));
                 pLp.bottomMargin = UiKit.dp(this, 16);
                 shell.addView(pwrBtn, pLp);
@@ -535,8 +546,9 @@ public class MainActivity extends Activity {
         } else {
             // Giao diện tối giản đời mới kiểu Samsung SolarCell Remote (Smart TV / AV / Đầu phát)
             IrCommandEntry kPower = findSmartKey(activeDevice, usedOnFace, "POWER ON/OFF", "POWER TOGGLE", "POWER", "NGUỒN");
-            IrCommandEntry kMenu  = findSmartKey(activeDevice, usedOnFace, "MENU", "SETTINGS", "OPTION", "123");
-            IrCommandEntry kInput = findSmartKey(activeDevice, usedOnFace, "INPUT", "SOURCE", "HDMI", "AV", "NGÕ VÀO");
+            IrCommandEntry kHome  = findSmartKey(activeDevice, usedOnFace, "HOME", "SMART", "HUB", "APPS", "INTERNET", "NETFLIX", "GUIDE", "TRANG CHỦ", "MENU", "SETUP");
+            IrCommandEntry kMenu  = findSmartKey(activeDevice, usedOnFace, "MENU", "SETTINGS", "OPTION", "INFO", "OSD", "DISPLAY", "123", "TOOLS");
+            IrCommandEntry kInput = findSmartKey(activeDevice, usedOnFace, "INPUT", "SOURCE", "HDMI", "AV", "TV/VIDEO", "ANT", "NGÕ VÀO");
 
             IrCommandEntry kUp    = findSmartKey(activeDevice, usedOnFace, "CURSOR UP", "UP", "LÊN");
             IrCommandEntry kDown  = findSmartKey(activeDevice, usedOnFace, "CURSOR DOWN", "DOWN", "XUỐNG");
@@ -545,7 +557,6 @@ public class MainActivity extends Activity {
             IrCommandEntry kOk    = findSmartKey(activeDevice, usedOnFace, "OK", "SELECT", "ENTER", "CHỌN");
 
             IrCommandEntry kBack  = findSmartKey(activeDevice, usedOnFace, "BACK", "RETURN", "EXIT", "QUAY LẠI");
-            IrCommandEntry kHome  = findSmartKey(activeDevice, usedOnFace, "HOME", "SMART", "TRANG CHỦ", "DISPLAY");
             IrCommandEntry kPlay  = findSmartKey(activeDevice, usedOnFace, "PLAY/PAUSE", "PLAY", "PAUSE", "PHÁT");
 
             IrCommandEntry kVolUp = findSmartKey(activeDevice, usedOnFace, "VOLUME UP", "VOLUME +", "VOL+", "VOL UP", "ÂM LƯỢNG +");
@@ -560,9 +571,9 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams topRowLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             topRowLp.bottomMargin = UiKit.dp(this, 18);
-            topRow.addView(wrapCentered(makeCircleRemoteBtn(kPower, "I/O", 46, "#DC2626", "#991B1B")), UiKit.weightLp(this, 1f, 0));
-            topRow.addView(wrapCentered(makeCircleRemoteBtn(kMenu, "☰", 44, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
-            topRow.addView(wrapCentered(makeCircleRemoteBtn(kInput, "IN", 44, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
+            topRow.addView(wrapCentered(makeCircleRemoteBtn(kPower, "POWER", "Nguồn", "I/O", 46, "#DC2626", "#991B1B")), UiKit.weightLp(this, 1f, 0));
+            topRow.addView(wrapCentered(makeCircleRemoteBtn(kMenu, "MENU", "Menu", "☰", 44, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
+            topRow.addView(wrapCentered(makeCircleRemoteBtn(kInput, "INPUT", "Ngõ vào", "IN", 44, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
             shell.addView(topRow, topRowLp);
 
             // Giữa: Vòng D-pad tròn tối giản (172dp x 172dp)
@@ -578,22 +589,22 @@ public class MainActivity extends Activity {
 
             FrameLayout.LayoutParams upLp = new FrameLayout.LayoutParams(dirSz, dirSz, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             upLp.topMargin = pad;
-            dpad.addView(makeCircleRemoteBtn(kUp, "▲", 46, "#181D26", "#2E3748"), upLp);
+            dpad.addView(makeCircleRemoteBtn(kUp, "UP", "Lên", "▲", 46, "#181D26", "#2E3748"), upLp);
 
             FrameLayout.LayoutParams dnLp = new FrameLayout.LayoutParams(dirSz, dirSz, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             dnLp.bottomMargin = pad;
-            dpad.addView(makeCircleRemoteBtn(kDown, "▼", 46, "#181D26", "#2E3748"), dnLp);
+            dpad.addView(makeCircleRemoteBtn(kDown, "DOWN", "Xuống", "▼", 46, "#181D26", "#2E3748"), dnLp);
 
             FrameLayout.LayoutParams lfLp = new FrameLayout.LayoutParams(dirSz, dirSz, Gravity.START | Gravity.CENTER_VERTICAL);
             lfLp.leftMargin = pad;
-            dpad.addView(makeCircleRemoteBtn(kLeft, "◀", 46, "#181D26", "#2E3748"), lfLp);
+            dpad.addView(makeCircleRemoteBtn(kLeft, "LEFT", "Trái", "◀", 46, "#181D26", "#2E3748"), lfLp);
 
             FrameLayout.LayoutParams rtLp = new FrameLayout.LayoutParams(dirSz, dirSz, Gravity.END | Gravity.CENTER_VERTICAL);
             rtLp.rightMargin = pad;
-            dpad.addView(makeCircleRemoteBtn(kRight, "▶", 46, "#181D26", "#2E3748"), rtLp);
+            dpad.addView(makeCircleRemoteBtn(kRight, "RIGHT", "Phải", "▶", 46, "#181D26", "#2E3748"), rtLp);
 
             FrameLayout.LayoutParams okLp = new FrameLayout.LayoutParams(okSz, okSz, Gravity.CENTER);
-            dpad.addView(makeCircleRemoteBtn(kOk, "OK", 60, "#262F3F", "#475569"), okLp);
+            dpad.addView(makeCircleRemoteBtn(kOk, "OK", "Chọn / OK", "OK", 60, "#262F3F", "#475569"), okLp);
             shell.addView(dpad, dpadLp);
 
             // Hàng Smart TV (3 nút tròn): Quay lại | Trang chủ | Phát/Tạm dừng
@@ -602,17 +613,17 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams smartLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             smartLp.bottomMargin = UiKit.dp(this, 18);
-            smartRow.addView(wrapCentered(makeCircleRemoteBtn(kBack, "↩", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
-            smartRow.addView(wrapCentered(makeCircleRemoteBtn(kHome, "⌂", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
-            smartRow.addView(wrapCentered(makeCircleRemoteBtn(kPlay, "▶❚❚", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
+            smartRow.addView(wrapCentered(makeCircleRemoteBtn(kBack, "BACK", "Quay lại", "↩", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
+            smartRow.addView(wrapCentered(makeCircleRemoteBtn(kHome, "HOME", "Trang chủ (Home)", "⌂", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
+            smartRow.addView(wrapCentered(makeCircleRemoteBtn(kPlay, "PLAY_PAUSE", "Phát / Tạm dừng", "▶❚❚", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 1f, 0));
             shell.addView(smartRow, smartLp);
 
             // Hàng Rocker VOL (trái) | Tắt tiếng (giữa) | Rocker CH (phải)
             LinearLayout rockerRow = UiKit.newRow(this);
             rockerRow.setGravity(Gravity.CENTER_VERTICAL);
-            rockerRow.addView(buildMinimalRocker("VOL", kVolUp, "+", kVolDn, "−"), UiKit.weightLp(this, 1f, 0));
-            rockerRow.addView(wrapCentered(makeCircleRemoteBtn(kMute, "🔇", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 0.9f, 0));
-            rockerRow.addView(buildMinimalRocker("CH", kChUp, "▲", kChDn, "▼"), UiKit.weightLp(this, 1f, 0));
+            rockerRow.addView(buildMinimalRocker("VOL", kVolUp, "VOL_UP", "Âm lượng +", "+", kVolDn, "VOL_DOWN", "Âm lượng −", "−"), UiKit.weightLp(this, 1f, 0));
+            rockerRow.addView(wrapCentered(makeCircleRemoteBtn(kMute, "MUTE", "Tắt tiếng", "🔇", 46, "#1F2633", "#334155")), UiKit.weightLp(this, 0.9f, 0));
+            rockerRow.addView(buildMinimalRocker("CH", kChUp, "CH_UP", "Kênh +", "▲", kChDn, "CH_DOWN", "Kênh −", "▼"), UiKit.weightLp(this, 1f, 0));
             shell.addView(rockerRow);
         }
 
@@ -687,7 +698,11 @@ public class MainActivity extends Activity {
         return box;
     }
 
-    private LinearLayout buildMinimalRocker(String title, IrCommandEntry topKey, String topSym, IrCommandEntry botKey, String botSym) {
+    private LinearLayout buildMinimalRocker(
+            String title,
+            IrCommandEntry topKey, String topId, String topName, String topSym,
+            IrCommandEntry botKey, String botId, String botName, String botSym
+    ) {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -695,7 +710,7 @@ public class MainActivity extends Activity {
         col.setBackground(UiKit.roundedRect(Color.parseColor("#181D26"), Color.parseColor("#334155"),
                 UiKit.dp(this, 1), UiKit.dp(this, 24)));
 
-        Button topBtn = makeCircleRemoteBtn(topKey, topSym, 42, "#181D26", "#2E3748");
+        Button topBtn = makeCircleRemoteBtn(topKey, topId, topName, topSym, 42, "#181D26", "#2E3748");
         TextView lbl = new TextView(this);
         lbl.setText(title);
         lbl.setTextColor(Color.parseColor("#94A3B8"));
@@ -703,7 +718,7 @@ public class MainActivity extends Activity {
         lbl.setTypeface(Typeface.DEFAULT_BOLD);
         lbl.setGravity(Gravity.CENTER);
         lbl.setPadding(0, UiKit.dp(this, 2), 0, UiKit.dp(this, 2));
-        Button botBtn = makeCircleRemoteBtn(botKey, botSym, 42, "#181D26", "#2E3748");
+        Button botBtn = makeCircleRemoteBtn(botKey, botId, botName, botSym, 42, "#181D26", "#2E3748");
 
         col.addView(topBtn);
         col.addView(lbl);
@@ -711,7 +726,10 @@ public class MainActivity extends Activity {
         return wrapCentered(col);
     }
 
-    private Button makeCircleRemoteBtn(final IrCommandEntry cmd, String symbol, int sizeDp, String bgHex, String pressHex) {
+    private Button makeCircleRemoteBtn(
+            final IrCommandEntry cmd, final String fallbackId, final String fallbackName,
+            String symbol, int sizeDp, String bgHex, String pressHex
+    ) {
         int sz = UiKit.dp(this, sizeDp);
         Button b = new Button(this);
         b.setText(symbol);
@@ -723,7 +741,7 @@ public class MainActivity extends Activity {
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, symbol.length() > 2 ? 11f : 14f);
         boolean enabled = (cmd != null);
-        b.setTextColor(enabled ? Color.WHITE : Color.parseColor("#475569"));
+        b.setTextColor(enabled ? Color.WHITE : Color.parseColor("#64748B"));
         b.setBackground(UiKit.pressableOval(
                 Color.parseColor(enabled ? bgHex : "#141820"),
                 Color.parseColor(pressHex),
@@ -737,8 +755,49 @@ public class MainActivity extends Activity {
                 showOverrideButtonDialog(cmd);
                 return true;
             });
+        } else {
+            // Nút chưa có trong bộ mã: chạm hoặc giữ lâu để tạo & gán mã ngay!
+            View.OnClickListener createAndBind = v -> {
+                if (activeDevice == null) return;
+                vibrateShort();
+                IrCommandEntry created = new IrCommandEntry();
+                created.maNut = fallbackId;
+                created.tenNut = fallbackName;
+                created.nhom = "ĐIỀU HƯỚNG";
+                created.giaoThuc = activeDevice.giaoThucMacDinh;
+                created.tanSoHz = activeDevice.tanSoMacDinhHz;
+                // Tự lấy địa chỉ đang dùng của thiết bị để gán cực nhanh
+                for (IrCommandEntry ex : activeDevice.danhSachNut) {
+                    if (ex.diaChi != null) { created.diaChi = ex.diaChi; break; }
+                }
+                created.soLanLap = 2;
+                created.daXacMinh = false;
+                created.trangThai = IrCommandEntry.TRANG_THAI_CHUA_XAC_MINH;
+                activeDevice.danhSachNut.add(created);
+                showOverrideButtonDialog(created);
+            };
+            b.setOnClickListener(createAndBind);
+            b.setOnLongClickListener(v -> { createAndBind.onClick(v); return true; });
         }
         return b;
+    }
+
+    private void confirmDeleteDevice(final DeviceProfile dev) {
+        if (dev == null) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Xóa Remote đã lưu?")
+                .setMessage("Bạn có chắc muốn xóa \"" + dev.mauMay + "\" khỏi danh sách không?")
+                .setPositiveButton("Xóa ngay", (d, w) -> {
+                    repository.deleteCustomProfile(dev.id);
+                    if (activeDevice != null && activeDevice.id.equals(dev.id)) {
+                        activeDevice = null;
+                    }
+                    refreshDeviceList();
+                    refreshControlTab();
+                    Toast.makeText(this, "Đã xóa remote \"" + dev.mauMay + "\".", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 
     private Button makePillRemoteBtn(final IrCommandEntry cmd, String label, int heightDp) {

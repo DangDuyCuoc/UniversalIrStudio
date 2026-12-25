@@ -199,6 +199,21 @@ public class IrPackRepository {
         }
     }
 
+    public boolean deleteCustomProfile(String deviceId) {
+        if (deviceId == null) return false;
+        boolean removed = importedProfiles.removeIf(p -> deviceId.equals(p.id));
+        File f = new File(new File(context.getFilesDir(), "imported_profiles"), sanitizeFileName(deviceId) + ".json");
+        if (f.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+            removed = true;
+        }
+        if (favoriteIds.remove(deviceId)) {
+            prefs.edit().putStringSet(KEY_FAVORITES, new HashSet<>(favoriteIds)).apply();
+        }
+        return removed;
+    }
+
     public DeviceProfile importProfileFromJsonString(String jsonText) throws Exception {
         JSONObject obj = new JSONObject(jsonText);
         DeviceProfile profile = DeviceProfile.fromJson(obj, true);
