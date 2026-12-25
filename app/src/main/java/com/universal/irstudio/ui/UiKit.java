@@ -42,6 +42,21 @@ public final class UiKit {
         return s;
     }
 
+    public static GradientDrawable ovalShape(int fillColor, int strokeColor, int strokePx) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(fillColor);
+        if (strokePx > 0) d.setStroke(strokePx, strokeColor);
+        return d;
+    }
+
+    public static StateListDrawable pressableOval(int normal, int pressed, int stroke, int strokePx) {
+        StateListDrawable s = new StateListDrawable();
+        s.addState(new int[]{android.R.attr.state_pressed}, ovalShape(pressed, stroke, strokePx));
+        s.addState(new int[]{}, ovalShape(normal, stroke, strokePx));
+        return s;
+    }
+
     public static LinearLayout createCard(Context ctx) {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);

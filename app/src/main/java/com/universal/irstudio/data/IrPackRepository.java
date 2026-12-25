@@ -189,6 +189,16 @@ public class IrPackRepository {
         }
     }
 
+    public void saveNewCustomProfile(DeviceProfile profile) {
+        profile.laHoSoNhapNgoai = true;
+        importedProfiles.removeIf(p -> p.id.equals(profile.id));
+        importedProfiles.add(0, profile);
+        saveDeviceProfile(profile);
+        if (!isFavorite(profile.id)) {
+            toggleFavorite(profile.id);
+        }
+    }
+
     public DeviceProfile importProfileFromJsonString(String jsonText) throws Exception {
         JSONObject obj = new JSONObject(jsonText);
         DeviceProfile profile = DeviceProfile.fromJson(obj, true);

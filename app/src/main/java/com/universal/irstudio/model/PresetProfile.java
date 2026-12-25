@@ -82,6 +82,23 @@ public class PresetProfile {
         return count;
     }
 
+    /**
+     * Tạo ngay một hồ sơ thiết bị mới từ bộ mẫu vừa dò khớp để lưu vào danh sách Remote của người dùng.
+     */
+    public DeviceProfile taoHoSoMoi(String tenTuyChinh, String maNutDaXacNhan) {
+        DeviceProfile d = new DeviceProfile();
+        d.id = "saved_" + System.currentTimeMillis();
+        d.hang = "Đã lưu";
+        d.loaiThietBi = loaiThietBi != null ? loaiThietBi : "TV";
+        d.mauMay = (tenTuyChinh != null && !tenTuyChinh.trim().isEmpty()) ? tenTuyChinh.trim() : tenMau;
+        d.giaoThucMacDinh = giaoThuc;
+        d.tanSoMacDinhHz = carrierHz;
+        d.ghiChu = "Lưu từ Preset Bank: " + tenMau;
+        d.laHoSoNhapNgoai = true;
+        apVaoThietBi(d, maNutDaXacNhan);
+        return d;
+    }
+
     public static PresetProfile fromJson(JSONObject o) throws JSONException {
         PresetProfile p = new PresetProfile();
         p.id = o.getString("id");
