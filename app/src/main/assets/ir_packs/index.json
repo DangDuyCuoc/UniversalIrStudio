@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "tongSoGoi": 13,
+  "goiMa": [
+    {
+      "maGoi": "daikin",
+      "hang": "Daikin",
+      "tepNen": "daikin.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "Điều hòa"
+      ],
+      "giaoThuc": [
+        "RAW"
+      ],
+      "moTa": "1 thiết bị (Điều hòa)"
+    },
+    {
+      "maGoi": "generic_nec",
+      "hang": "Phổ thông (NEC)",
+      "tepNen": "generic_nec.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "Quạt"
+      ],
+      "giaoThuc": [
+        "NEC"
+      ],
+      "moTa": "1 thiết bị (Quạt)"
+    },
+    {
+      "maGoi": "lg",
+      "hang": "LG",
+      "tepNen": "lg.json.gz",
+      "soThietBi": 2,
+      "loaiThietBi": [
+        "TV",
+        "Điều hòa"
+      ],
+      "giaoThuc": [
+        "LG",
+        "NEC"
+      ],
+      "moTa": "2 thiết bị (TV, Điều hòa)"
+    },
+    {
+      "maGoi": "marantz",
+      "hang": "Marantz",
+      "tepNen": "marantz.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "Amply / AV"
+      ],
+      "giaoThuc": [
+        "RC5"
+      ],
+      "moTa": "1 thiết bị (Amply / AV)"
+    },
+    {
+      "maGoi": "onkyo",
+      "hang": "Onkyo",
+      "tepNen": "onkyo.json.gz",
+      "soThietBi": 2,
+      "loaiThietBi": [
+        "Amply / AV"
+      ],
+      "giaoThuc": [
+        "NEC"
+      ],
+      "moTa": "2 thiết bị (Amply / AV)"
+    },
+    {
+      "maGoi": "panasonic",
+      "hang": "Panasonic",
+      "tepNen": "panasonic.json.gz",
+      "soThietBi": 2,
+      "loaiThietBi": [
+        "TV",
+        "Điều hòa"
+      ],
+      "giaoThuc": [
+        "PANASONIC",
+        "RAW"
+      ],
+      "moTa": "2 thiết bị (TV, Điều hòa)"
+    },
+    {
+      "maGoi": "philips",
+      "hang": "Philips",
+      "tepNen": "philips.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "TV"
+      ],
+      "giaoThuc": [
+        "RC5"
+      ],
+      "moTa": "1 thiết bị (TV)"
+    },
+    {
+      "maGoi": "pioneer",
+      "hang": "Pioneer",
+      "tepNen": "pioneer.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "Amply / AV"
+      ],
+      "giaoThuc": [
+        "NEC"
+      ],
+      "moTa": "1 thiết bị (Amply / AV)"
+    },
+    {
+      "maGoi": "samsung",
+      "hang": "Samsung",
+      "tepNen": "samsung.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "TV"
+      ],
+      "giaoThuc": [
+        "SAMSUNG"
+      ],
+      "moTa": "1 thiết bị (TV)"
+    },
+    {
+      "maGoi": "sony",
+      "hang": "Sony",
+      "tepNen": "sony.json.gz",
+      "soThietBi": 3,
+      "loaiThietBi": [
+        "Amply / AV",
+        "TV"
+      ],
+      "giaoThuc": [
+        "SIRC_12",
+        "SIRC_15"
+      ],
+      "moTa": "3 thiết bị (Amply / AV, TV)"
+    },
+    {
+      "maGoi": "sunhouse",
+      "hang": "Sunhouse",
+      "tepNen": "sunhouse.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "Quạt"
+      ],
+      "giaoThuc": [
+        "NEC"
+      ],
+      "moTa": "1 thiết bị (Quạt)"
+    },
+    {
+      "maGoi": "toshiba",
+      "hang": "Toshiba",
+      "tepNen": "toshiba.json.gz",
+      "soThietBi": 1,
+      "loaiThietBi": [
+        "TV"
+      ],
+      "giaoThuc": [
+        "NEC"
+      ],
+      "moTa": "1 thiết bị (TV)"
+    },
+    {
+      "maGoi": "yamaha",
+      "hang": "Yamaha",
+      "tepNen": "yamaha.json.gz",
+      "soThietBi": 2,
+      "loaiThietBi": [
+        "Amply / AV"
+      ],
+      "giaoThuc": [
+        "NEC"
+      ],
+      "moTa": "2 thiết bị (Amply / AV)"
+    }
+  ]
+}
